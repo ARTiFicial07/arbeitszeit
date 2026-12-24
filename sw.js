@@ -1,4 +1,4 @@
-const VERSION = 'arbeitszeit-v18';
+const VERSION = 'arbeitszeit-v19';
 const SHELL = ['./lido.css', './lido.js', './manifest.webmanifest', './fonts/figtree.woff2', './fonts/gabarito.woff2', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 const ROOT = new URL('./', location).pathname;
 

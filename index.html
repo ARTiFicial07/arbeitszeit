@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arbeitszeit</title>
-<meta name="fassung" content="arbeitszeit-v18">
+<meta name="fassung" content="arbeitszeit-v19">
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Arbeitszeit erfassen: ein- und ausstempeln, Pausen, voraussichtlicher Feierabend, Zeit über dem Soll in Rot. Dazu Wochen ansehen und im Voraus planen, Monatsliste, Überstunden je Monat mit Freizeitausgleich und Auszahlung, Urlaub und Krankheit im Jahresplan, Feiertage aller Bundesländer, Wochenplan, prüfbarer CSV-Export, Monatsblatt als PDF, Kalenderdatei und Datensicherung. Helle Flächen in Perlweiß mit etwas Gold, dazu eine dunkle Ansicht. Auch Stechuhr, Stempeluhr, Timesheet oder Stundenzettel genannt.">
 <meta name="theme-color" content="#f7f5f1">
@@ -103,6 +103,7 @@ body{overflow-x:clip}
 #fP.run{justify-self:start;margin:-8px -12px;padding:8px 12px;border-radius:14px;background:var(--mark);box-shadow:inset 0 0 0 1.5px var(--line)}
 #fP.run>*{color:var(--on-mark)}
 .knoepfe{display:flex;flex-wrap:wrap;gap:10px}
+.mitknopf{display:flex;align-items:end;gap:8px}.mitknopf .l-field{flex:1;min-width:0}
 #go,#pz{min-height:56px}
 #go,#ufo{flex:0 1 320px}
 .a-tag.frage>:not(.l-head,#uf){display:none}
@@ -120,7 +121,7 @@ body{overflow-x:clip}
 .planfuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 4px;margin-top:-10px}
 .planfuss .msg{font-size:14px}
 #hin,#rin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
-#hint,#rin>div:first-child{flex:1 1 240px}#hinm,#rinm{flex-basis:100%}
+#hint,#rin>div:first-child{flex:1 1 240px}#rinm{flex-basis:100%}
 #rinh{margin-top:4px}
 #rinn{width:72px;padding-inline:4px;text-align:center}
 .planfuss .l-btn{margin-inline:-8px;padding-inline:8px}
@@ -362,7 +363,6 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
       <div id="hin" hidden>
         <p id="hint"></p>
         <div class="knoepfe"><button type="button" class="l-btn" id="hinS">Jetzt sichern</button><button type="button" class="l-btn text" id="hinL">Später</button></div>
-        <p class="msg" id="hinm" role="status"></p>
       </div>
     </section>
 
@@ -593,10 +593,10 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
         <p class="msg" id="lkh" hidden>Den Live-Kalender gibt es nur in der eigenständigen App. Hier kannst du eine Kalenderdatei erstellen.</p>
         <p class="msg" id="lkb" role="status"></p>
         <form class="l-stack" id="lkf" novalidate hidden>
-          <p class="msg">Dein iPhone holt den Kalender selbst ab, Exportieren entfällt. Eine Kopie deiner Termine liegt dafür unter einer geheimen Adresse in deinem GitHub-Konto. Wer sie kennt, kann mitlesen. Krankheit und Notizen sind nicht dabei.</p>
-          <div class="knoepfe"><a class="l-btn" id="lkn" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Arbeitszeit-Kalender&amp;expires_in=none&amp;gists=write">Schlüssel bei GitHub anlegen</a></div>
+          <p class="msg" id="lkfp">Dein iPhone holt den Kalender selbst ab, Exportieren entfällt. Eine Kopie deiner Termine liegt dafür unter einer geheimen Adresse in deinem GitHub-Konto. Wer sie kennt, kann mitlesen. Krankheit und Notizen sind nicht dabei. Ein vergangener Krankheitstag sieht dort aus wie ein Tag ohne Eintrag.</p>
+          <div class="knoepfe"><a class="l-btn" id="lkn" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Arbeitszeit-Kalender&amp;expires_in=365&amp;gists=write">Schlüssel bei GitHub anlegen</a></div>
           <label class="l-field">GitHub-Schlüssel<input type="password" id="lkp" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="lkpm"></label>
-          <p class="msg" id="lkpm">Tippe bei GitHub unten auf „Generate token“ und kopiere den Schlüssel hierher. Er darf nur Gists ändern und bleibt auf diesem Gerät.</p>
+          <p class="msg" id="lkpm">Tippe bei GitHub unten auf „Generate token“ und kopiere den Schlüssel hierher. Er darf nur Gists ändern, bleibt auf diesem Gerät und gilt ein Jahr, danach meldet sich die App.</p>
           <div class="knoepfe"><button class="l-btn" type="submit" id="lkgo">Live-Kalender einschalten</button><button type="button" class="l-btn text" id="lky" hidden>Ausschalten</button></div>
         </form>
         <div class="l-stack" id="lka" hidden>
@@ -604,14 +604,21 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
           <div class="knoepfe"><button type="button" class="l-btn" id="lkc">Adresse kopieren</button><button type="button" class="l-btn text" id="lkx">Ausschalten</button></div>
         </div>
         <p class="msg" id="lkm" role="status"></p>
+        <div class="knoepfe" hidden><a class="l-btn" id="lkl" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens">Schlüssel bei GitHub ansehen</a></div>
         <div class="l-stack" id="lkz" hidden>
-          <label class="l-field">Geheime Adresse<input type="text" id="lku" readonly aria-describedby="lkum"></label>
+          <div class="mitknopf"><label class="l-field">Geheime Adresse<input type="text" id="lku" readonly aria-describedby="lkum"></label><button type="button" class="l-btn text" id="lkv">Anzeigen</button></div>
           <p class="msg" id="lkum">Gib sie nicht weiter: Wer sie kennt, kann mitlesen, auch frühere Stände.</p>
           <details id="lkd"><summary>So abonnierst du den Kalender</summary><ol>
             <li>Tippe oben auf „Adresse kopieren“.</li>
             <li>Tippe in der Kalender-App auf „Kalender“, dann auf „Kalender hinzufügen“ und „Kalenderabonnement hinzufügen“.</li>
             <li>Füge die Adresse ein, tippe auf „Suchen“ oder „Abonnieren“ und bestätige das Abo.</li>
           </ol><p class="msg">Warnt das iPhone vor einer unsicheren Verbindung, tippe nicht auf „Fortfahren“. Brich ab und füge die Adresse neu ein.</p></details>
+          <details id="lkw"><summary>Adresse oder Schlüssel wechseln</summary><div class="l-stack">
+            <p class="msg">Kennt jemand die Adresse, der sie nicht kennen soll? Mit einer neuen löscht die App den alten Kalender bei GitHub samt allen früheren Ständen. Danach abonnierst du ihn einmal neu.</p>
+            <div class="knoepfe"><button type="button" class="l-btn" id="lkr">Neue Adresse</button></div>
+            <p class="msg" id="lkse"></p>
+            <div class="knoepfe"><button type="button" class="l-btn" id="lke">Schlüssel erneuern</button></div>
+          </div></details>
           <p class="msg">Dein iPhone sieht von selbst nach neuen Terminen. Schneller geht es, wenn du in der Kalender-App die Kalenderliste nach unten ziehst. GitHub braucht für neue Termine bis zu fünf Minuten.</p>
         </div>
         <details id="icz"><summary>Einzelne Kalenderdatei</summary><div class="l-stack">
@@ -633,6 +640,16 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
         <p id="bks" hidden></p>
         <div class="knoepfe"><button type="button" class="l-btn" id="bkS">Sicherung speichern</button><button type="button" class="l-btn" id="bkL">Sicherung einlesen</button></div>
         <input type="file" id="bkF" accept=".json,application/json" hidden>
+        <form class="l-stack" id="swf" hidden novalidate>
+          <label class="l-field">Passwort für die Sicherung<input type="password" id="sw1" autocomplete="new-password" aria-describedby="swm"></label>
+          <label class="l-field">Passwort wiederholen<input type="password" id="sw2" autocomplete="new-password"></label>
+          <p class="msg" id="swm">Mindestens 10 Zeichen. Ohne dieses Passwort lässt sich die Datei nicht mehr öffnen, leg es zum Beispiel in der App „Passwörter“ ab. Speicherst du ohne Passwort, kann jeder die Datei lesen, der sie bekommt.</p>
+          <div class="knoepfe"><button class="l-btn" type="submit" id="swgo">Mit Passwort speichern</button><button type="button" class="l-btn text" id="swo">Ohne Passwort speichern</button><button type="button" class="l-btn text" id="swx">Abbrechen</button></div>
+        </form>
+        <form class="l-stack" id="sof" hidden novalidate>
+          <label class="l-field">Passwort dieser Sicherung<input type="password" id="sop" autocomplete="current-password" aria-describedby="bkm"></label>
+          <div class="knoepfe"><button class="l-btn" type="submit" id="sogo">Öffnen</button><button type="button" class="l-btn text" id="sox">Abbrechen</button></div>
+        </form>
         <p class="msg" id="bkm" role="status"></p>
         <p class="msg">Einlesen ergänzt deine Daten. Bei Unterschieden gilt die neuere Fassung, das Änderungsprotokoll behält beide. Eine laufende Stempelung ist nicht enthalten.</p>
       </section>
@@ -648,6 +665,11 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
         </fieldset>
         <p class="msg">Automatisch folgt der Einstellung deines Geräts.</p>
       </section>
+      <section class="l-panel l-stack">
+        <h2>Fassung der App</h2>
+        <p id="fsv"></p>
+        <p class="msg" id="fsm">Kommt eine neue Fassung an, sagt es dir die App.</p>
+      </section>
     </div>
   </div>
 </div>
@@ -659,6 +681,11 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
 <script src="lido.js"></script>
 <script>
 {
+if(!window.claude){
+  const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
+  m.content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+  document.head.append(m);
+}
 const $=i=>document.getElementById(i);
 const p2=n=>String(n).padStart(2,'0');
 const dkey=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -751,7 +778,7 @@ const all=()=>Object.entries(S.entries).map(([id,e])=>({id,...e}));
 const list=()=>merk('e',()=>all().filter(e=>!e.deleted));
 const amTag=k=>merk('tage',()=>{const m=new Map();for(const e of list())m.has(e.date)?m.get(e.date).push(e):m.set(e.date,[e]);return m}).get(k)||[];
 const dayMin=k=>amTag(k).reduce((a,e)=>a+dur(e),0);
-const tagFolge=k=>[...amTag(k)].sort((a,b)=>a.start.localeCompare(b.start)||(createdAt(a.id,a)||0)-(createdAt(b.id,b)||0));
+const tagFolge=k=>merk('f'+k,()=>[...amTag(k)].sort((a,b)=>a.start.localeCompare(b.start)||(createdAt(a.id,a)||0)-(createdAt(b.id,b)||0)));
 function tagWarn(k){
   let w=0,p=0,bis=null,sw=0,sp=0,lang=false;
   for(const e of tagFolge(k)){
@@ -762,7 +789,7 @@ function tagWarn(k){
   }
   return arbzg(w,p,lang);
 }
-const warnAn=e=>!e.deleted&&tagFolge(e.date).pop().id===e.id?tagWarn(e.date):'';
+const warnAn=e=>{const f=e.deleted?[]:tagFolge(e.date);return f[f.length-1]?.id===e.id?tagWarn(e.date):''};
 
 const snap=e=>({date:e.date,start:e.start,end:e.end,pause:+e.pause||0,note:e.note||''});
 const snapA=r=>({type:r.type,from:r.from,to:r.to,half:!!r.half,note:r.note||''});
@@ -780,7 +807,7 @@ const hole=async id=>{const o=wert(id);return!o?.deleted||put(id,vorgang(id,'wie
 const absAll=()=>Object.entries(S.abs).map(([id,r])=>({id,...r}));
 const absList=()=>merk('a',()=>absAll().filter(r=>!r.deleted));
 const ABN={U:'Urlaub',K:'Krank',A:'Ausgleich'};
-const afarbe=r=>r.half?{U:'H',K:'HK',A:'HA'}[r.type]:r.type,marke=r=>`<span class="l-badge" data-own-colour><i class="fleck ${afarbe(r)}"></i>${ABN[r.type]}</span>`;
+const buchst=r=>ABN[r.type]?r.type:'',afarbe=r=>r.half?{U:'H',K:'HK',A:'HA'}[buchst(r)]||'':buchst(r),marke=r=>`<span class="l-badge" data-own-colour><i class="fleck ${afarbe(r)}"></i>${ABN[r.type]}</span>`;
 const absArt=r=>r.type==='A'?'Freizeitausgleich':ABN[r.type],absName=r=>absArt(r)+(r.half?' (halber Tag)':'');
 const absOn=k=>merk('a'+k,()=>absList().find(r=>r.from<=k&&k<=r.to)||null);
 const absCredit=d=>{const r=absOn(dkey(d));if(!r||r.type==='A')return 0;const s=sollFor(d);return r.half?Math.round(s/2):s};
@@ -862,7 +889,7 @@ function ready(){S.ready=true;S.ohne=haupt.inert=false;$('offl').hidden=true;los
 
 function applyUi(){
   const u=S.ui||{};
-  if(u.am===dkey(new Date()).slice(0,7)){if(Array.isArray(u.month))S.month=u.month;if(u.ayear)S.ayear=u.ayear;if(u.oyear)S.oyear=u.oyear}
+  if(u.am===dkey(new Date()).slice(0,7)){const g=Number.isInteger;if(Array.isArray(u.month)&&g(u.month[0])&&g(u.month[1]))S.month=[u.month[0],u.month[1]];if(g(u.ayear))S.ayear=u.ayear;if(g(u.oyear))S.oyear=u.oyear}
   if(u.ex){$('ex').value=u.ex;if($('ex').selectedIndex<0)$('ex').selectedIndex=0;exUi()}
   if(u.bl){$('bln').value=u.bl.n||'';$('blf').value=u.bl.f||'';$('blx').dataset.dirty=1}
   if(u.theme)setTheme(u.theme,true);
@@ -888,9 +915,9 @@ function abgleich(){
   try{const t=localStorage.getItem(TH)||'auto';if(t!==S.theme)setTheme(t,true)}catch(e){}
   frisch();render();if(!$('f').dataset.dirty)fillFromPlan();
 }
-addEventListener('storage',e=>{if(!e.key||e.key===LS||e.key===TH)abgleich();if(!e.key||e.key===LK){lkZ=lkH='';lkUi()}});
+addEventListener('storage',e=>{if(!S.ready)return;if(!e.key||e.key===LS||e.key===TH)abgleich();if(!e.key||e.key===LK){lkZ=lkH='';lkUi()}});
 addEventListener('pageshow',e=>{if(e.persisted){abgleich();lkSende(true)}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)flushUi();else{abgleich();lkSende(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flushUi();lkZeig(false)}else{abgleich();lkSende(true)}});
 addEventListener('online',()=>lkSende(true));
 function saveUi(now){
   const f=$('f').dataset.dirty?{fd:$('fd').value,fs:$('fs').value,fe:$('fe').value,fp:$('fp').value,fn:$('fn').value,edit:S.edit}:null;
@@ -899,21 +926,37 @@ function saveUi(now){
   clearTimeout(uiT);uiT=setTimeout(flushUi,500);if(now===true)flushUi();
 }
 
+const karte=(t,m,ok)=>{$('offt').textContent=t;$('offm').textContent=m;$('offok').hidden=!ok;$('offok').onclick=()=>{$('offl').hidden=true;ok()};$('offl').hidden=false};
+const FAS='arbeitszeit-fassung',fasMerk=()=>{try{localStorage.setItem(FAS,JSON.stringify(fas))}catch(e){}};
+let fas=null;
+function fassung(){
+  const v=+/\d+$/.exec(document.querySelector('meta[name=fassung]').content);
+  if(window.claude){$('fsv').textContent=`Fassung ${v}.`;$('fsm').hidden=true;return}
+  try{fas=JSON.parse(localStorage.getItem(FAS))}catch(e){}
+  if(!Number.isInteger(fas?.v)||!(new Date(fas.am)>0)){fas={v,am:Date.now(),ok:true};fasMerk()}
+  else if(fas.v!==v){fas={v,am:Date.now(),alt:fas.v,ok:false};fasMerk()}
+  $('fsv').textContent=`Fassung ${v}, auf diesem Gerät seit ${dt(fas.am)}.`;
+}
+const fasSag=()=>{if(!fas.ok)karte(`Die App läuft jetzt in Fassung\u00a0${fas.v}`,`Vorher war es Fassung\u00a0${fas.alt}. Welche läuft, steht immer unten in den Einstellungen.`,()=>{fas.ok=true;fasMerk()})};
+const angefangen=()=>['vacf','kof','swf','sof'].some(i=>!$(i).hidden)||lkErn||!!$('lkp').value;
 function offline(inst){
   const sw=navigator.serviceWorker,KEY='arbeitszeit-offline',reg=sw.register('sw.js');
   let neu=false,da=!!sw.controller;sw.addEventListener('controllerchange',()=>{neu=da;da=true});
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden)return;
-    if(neu&&$('vacf').hidden&&$('kof').hidden)location.reload();else reg.then(r=>r.update()).catch(()=>{});
+    if(neu&&!angefangen())location.reload();else reg.then(r=>r.update()).catch(()=>{});
   });
   if(inst&&!localStorage.getItem(KEY)){
-    const say=(t,m,ok)=>{$('offt').textContent=t;$('offm').textContent=m;$('offok').hidden=!ok};
-    const w=setTimeout(()=>say('Noch nicht auf diesem Gerät gespeichert','Schließe die App und öffne sie noch einmal, solange du Internet hast.'),20000);
-    sw.ready.then(()=>{clearTimeout(w);say('Fertig: Die App ist auf diesem Gerät gespeichert','Sie startet ab jetzt auch ohne Internet.',true)});
-    $('offok').onclick=()=>{$('offl').hidden=true;try{localStorage.setItem(KEY,'1')}catch(e){}};
+    const w=setTimeout(()=>karte('Noch nicht auf diesem Gerät gespeichert','Schließe die App und öffne sie noch einmal, solange du Internet hast.'),20000);
+    sw.ready.then(()=>{clearTimeout(w);karte('Fertig: Die App ist auf diesem Gerät gespeichert','Sie startet ab jetzt auch ohne Internet.',()=>{try{localStorage.setItem(KEY,'1')}catch(e){}fasSag()})});
     $('offl').hidden=false;
-  }
-  reg.catch(()=>{});
+  }else fasSag();
+  const seh=w=>{
+    if(!w||!da)return;
+    const z=()=>{if(w.state!=='installing'&&w.state!=='redundant')karte('Eine neue Fassung der App ist angekommen','Sie startet, wenn du das nächste Mal in die App zurückkommst. Hat niemand daran gearbeitet? Dann schließe die App und sieh zuerst in deinem GitHub-Konto nach.')};
+    w.addEventListener('statechange',z);z();
+  };
+  reg.then(r=>{r.addEventListener('updatefound',()=>seh(r.installing));seh(r.installing);seh(r.waiting)}).catch(()=>{});
 }
 
 function ohne(){
@@ -940,18 +983,20 @@ async function claudeStart(c){
   if(dl){S.dl=dl;$('dl').hidden=false}else{$('ex').querySelector('[value=b]').remove();exUi()}
 }
 function boot(){
-  if(window.claude){claudeStart(window.claude);return}
-  loadLocal();ready();
+  if(window.claude){claudeStart(window.claude);fassung();return}
+  if(self!==top){for(const e of document.querySelectorAll('header,main,footer'))e.hidden=true;$('offl').parentNode.role='main';Object.assign($('offt'),{role:'heading',ariaLevel:'1'});karte('Öffne die App direkt','In eine andere Seite eingebettet startet sie zu deinem Schutz nicht.');return}
+  loadLocal();ready();fassung();
   const inst=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
   $('inst').hidden=!(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!inst);
   navigator.storage?.persist?.().catch(()=>{});
   $('dl').hidden=false;
-  if('serviceWorker' in navigator&&isSecureContext)offline(inst);
+  if('serviceWorker' in navigator&&isSecureContext)offline(inst);else fasSag();
 }
 
 function route(){
   const v=location.hash==='#einstellungen'?'set':location.hash==='#abwesenheit'?'abs':'erf';
   for(const x of['erf','abs','set']){$('v-'+x).hidden=x!==v;$('t-'+x).setAttribute('aria-selected',String(x===v))}
+  lkZeig(false);
   if(S.ready)saveUi(true);
 }
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
@@ -972,9 +1017,9 @@ function tick(){
   const ende=t&&rest>0?n+rest+offen:0;
   const frei=!da&&(ab&&!ab.half?ABN[ab.type]:own&&soll?'':hn&&!own?esc(hn):!soll?'Heute frei':'');
   $('bx').hidden=!frei;$('fK').hidden=$('fG').hidden=$('weg').hidden=!!frei;if(frei)put_('bx',frei);
-  put_('bkl',da?(dkey(new Date(a))!==k?'Kommen, gestern':'Kommen'):'Kommen, geplant');put_('bk',da?hm(new Date(a)):sl?sl.start:'');$('bk').classList.toggle('vd',!da);
+  put_('bkl',da?(dkey(new Date(a))!==k?'Kommen, gestern':'Kommen'):'Kommen, geplant');put_('bk',da?hm(new Date(a)):sl?esc(sl.start):'');$('bk').classList.toggle('vd',!da);
   const st=da&&!t;
-  put_('bgl',st?'Gehen':ende?'Gehen, etwa':t?'Jetzt':'Gehen, geplant');put_('bg',st?hm(new Date(b)):ende?hm(new Date(ende)):t?hm(D):sl?sl.end:'');$('bg').classList.toggle('vd',!st);
+  put_('bgl',st?'Gehen':ende?'Gehen, etwa':t?'Jetzt':'Gehen, geplant');put_('bg',st?hm(new Date(b)):ende?hm(new Date(ende)):t?hm(D):sl?esc(sl.end):'');$('bg').classList.toggle('vd',!st);
   const ganz=da?Math.max(1,(ende||b)-a):1,ue=da&&over&&soll?Math.min(1,(done-soll)*6e4/ganz):da&&over?1:0;
   $('wg1').style.width=da?Math.max(0,(b-a)/ganz-ue)*100+'%':0;$('wg2').style.width=ue*100+'%';
   const pl=!!t?.pauseStart,sec=Math.floor(ms/1000);
@@ -1295,7 +1340,7 @@ function renderAbs(){
     const n=new Date(Y,m+1,0).getDate();h+=`<b>${MN[m].slice(0,3)}</b>`;
     for(let d=1;d<=31;d++){if(d>n){h+='<i></i>';continue}
       const x=new Date(Y,m,d),k=dkey(x),r=absOn(k),w=sollFor(x)>0,hn=holName(x),cl=r&&w?afarbe(r):hn?'F':w?'wt':'';
-      h+=`<i class="${cl}${k===tk?' t':''}" title="${WD[x.getDay()]}, ${d}. ${MN[m]}${hn?': '+esc(hn):r&&w?': '+absName(r):''}">${r&&w||hn?`<span>${r&&w?r.type:'F'}</span>`:''}</i>`}
+      h+=`<i class="${cl}${k===tk?' t':''}" title="${WD[x.getDay()]}, ${d}. ${MN[m]}${hn?': '+esc(hn):r&&w?': '+absName(r):''}">${r&&w||hn?`<span>${r&&w?buchst(r):'F'}</span>`:''}</i>`}
   }
   $('cal').innerHTML=h;$('cal').setAttribute('aria-label',`Jahresplan ${Y}: ${fmD(used)} Tage Urlaub, ${fmD(sick)} Krankheitstage${fza?`, ${fmD(fza)} Tage Freizeitausgleich`:''}. Einzelheiten stehen in der Liste darunter.`);
   const rs=absList().filter(r=>r.from.slice(0,4)<=String(Y)&&r.to.slice(0,4)>=String(Y)).sort((a,b)=>b.from.localeCompare(a.from));
@@ -1304,12 +1349,14 @@ function renderAbs(){
 }
 const absTyp=()=>$('af').elements.namedItem('at').value;
 function ausgleich(rs,ab=''){
-  const sk=startKey()||'',tk=dkey(new Date()),auf=offeneTage(),t=laeuft(),uk=t?dkey(new Date(t.start)):'',da=new Set();let alles=0,offen=0;
+  const sk=startKey()||'',tk=dkey(new Date()),auf=offeneTage(),t=laeuft(),uk=t?dkey(new Date(t.start)):'';let alles=0,offen=0;
   if(sk>ab)ab=sk;
-  for(const r of rs)for(let k=r.from>ab?r.from:ab;k<=r.to;k=addDay(k,1)){
-    if(da.has(k))continue;da.add(k);
-    const s=sollFor(pd(k)),m=Math.max(0,Math.min(r.half?Math.round(s/2):s,s-dayMin(k)-(k===uk?Math.floor(elapsed()/6e4):0)));
-    alles+=m;if(!sk||k>=tk||auf.includes(k))offen+=m;
+  for(const r of[...rs].sort((a,b)=>a.from.localeCompare(b.from))){
+    for(let k=r.from>ab?r.from:ab;k<=r.to;k=addDay(k,1)){
+      const s=sollFor(pd(k)),m=Math.max(0,Math.min(r.half?Math.round(s/2):s,s-dayMin(k)-(k===uk?Math.floor(elapsed()/6e4):0)));
+      alles+=m;if(!sk||k>=tk||auf.includes(k))offen+=m;
+    }
+    if(r.to>=ab)ab=addDay(r.to,1);
   }
   return{alles,offen};
 }
@@ -1741,18 +1788,59 @@ const tageHer=ms=>Math.round((pd(dkey(new Date()))-pd(dkey(new Date(ms))))/864e5
 function hinweis(){
   const{at,nach}=siLies(),[a,z]=spanne(),da=!restZeigen()&&S.ready&&!window.claude&&z>at&&tageHer(at||a)>=14&&!(nach&&tageHer(nach)<7);
   $('hin').hidden=!da;
-  if(da)put_('hint',at?`Deine letzte Sicherung ist ${tageHer(at)} Tage alt.`:'Du hast noch keine Sicherung. Geht das Gerät verloren, sind auch deine Einträge weg.');else $('hinm').textContent='';
+  if(da)put_('hint',at?`Deine letzte Sicherung ist ${tageHer(at)} Tage alt.`:'Du hast noch keine Sicherung. Geht das Gerät verloren, sind auch deine Einträge weg.');
   $('bks').hidden=!!window.claude;put_('bks',at?'Letzte Sicherung: '+dt(at):'Noch keine Sicherung gespeichert.');
 }
-async function sichern(m){
-  const at=Date.now(),l=lkLies(),d={app:'arbeitszeit',format:1,at,data:{entries:S.entries,abs:S.abs,set:S.set,plans:S.plans,planHist:S.planHist,vac:S.vac,hol:S.hol,blatt:S.blatt,imp:S.imp,konto:S.konto,aus:S.aus,...(l?{live:{id:l.id}}:{})}};
-  if(!await saveFile(`arbeitszeit-sicherung-${dkey(new Date())}.json`,JSON.stringify(d),'application/json',$(m)))return false;
-  siSetz({at});return true;
+const SWA='PBKDF2-SHA-256+AES-256-GCM',SWR=6e5,swW=i=>$(i).value.normalize('NFC');
+const zu64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},von64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const swKey=async(pw,salt,iterations)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations},await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const soLies=async(v,key)=>new TextDecoder('utf-8',{fatal:true}).decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},key,v.inhalt));
+async function swZu(text,{key,salz}){
+  const iv=crypto.getRandomValues(new Uint8Array(12)),k=await key,inhalt=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(text)));
+  const datei=JSON.stringify({app:'arbeitszeit',format:2,data:{art:SWA,runden:SWR,salz:zu64(salz),iv:zu64(iv),inhalt:zu64(inhalt)}});
+  if(await soLies(soTeile(datei),k)!==text)throw Error();
+  return datei;
+}
+function soTeile(text){
+  let j;try{j=JSON.parse(text)}catch(e){return null}
+  if(j?.app!=='arbeitszeit'||j.format!==2)return null;
+  const d=j.data;if(d?.art!==SWA)throw Error('Diese Sicherung stammt aus einer neueren App-Version.');
+  let v;try{v={runden:d.runden,salz:von64(d.salz),iv:von64(d.iv),inhalt:von64(d.inhalt)}}catch(e){}
+  if(!v||!Number.isInteger(v.runden)||v.runden<1e5||v.runden>5e6||v.salz.length<8||v.iv.length!==12||v.inhalt.length<17)throw Error('Diese Sicherung ist beschädigt.');
+  return v;
+}
+async function sichern(k){
+  const at=Date.now(),l=lkLies(),d={app:'arbeitszeit',format:1,at,data:{entries:S.entries,abs:S.abs,set:S.set,plans:S.plans,planHist:S.planHist,vac:S.vac,hol:S.hol,blatt:S.blatt,imp:S.imp,konto:S.konto,aus:S.aus,...(k&&l?{live:{id:l.id}}:{})}};
+  let datei=JSON.stringify(d);
+  if(k)try{datei=await swZu(datei,k)}catch(e){say('bkm','Das Verschlüsseln hat nicht geklappt. Versuche es noch einmal oder speichere ohne Passwort.',1);return}
+  if(!await saveFile(`arbeitszeit-sicherung-${dkey(new Date())}${k?'-geschuetzt':''}.json`,datei,'application/json',$('bkm')))return;
+  siSetz({at});swAuf(false);say('bkm',gesichert()+(k?' Sie öffnet sich nur mit deinem Passwort.':l?' Dein Live-Kalender ist nicht dabei. Für ein neues Gerät nimm eine Sicherung mit Passwort.':''));
 }
 const mzA=n=>n?', '+mz(n,'Auszahlung','Auszahlungen'):'';
 const gesichert=()=>`Sicherung erstellt: ${mz(list().length,'Zeiteintrag','Zeiteinträge')}, ${mz(absList().length,'Abwesenheit','Abwesenheiten')}${mzA(ausList().length)}.`;
-$('bkS').onclick=einmal(async()=>{if(await sichern('bkm'))say('bkm',gesichert())});
-$('hinS').onclick=einmal(async()=>{if(await sichern('hinm'))flash(gesichert())});
+let swK=null,soV=null;
+const bkZeig=()=>{$('bkS').parentNode.hidden=!($('swf').hidden&&$('sof').hidden)};
+function swAuf(o){$('sw1').value=$('sw2').value='';swK=null;$('swf').hidden=!o;bkZeig();$(o?'sw1':'bkS').focus()}
+function soAuf(v){$('sop').value='';soV=v;$('sof').hidden=!v;bkZeig();$(v?'sop':'bkL').focus()}
+const swVor=()=>{
+  const p=swW('sw1'),gut=[...p].length>9&&p===swW('sw2');if(!gut||swK?.p!==p)swK=null;
+  if(gut&&!swK){const salz=crypto.getRandomValues(new Uint8Array(16));swK={p,salz,key:swKey(p,salz,SWR)};swK.key.catch(()=>{})}
+  return swK;
+};
+$('sw1').oninput=$('sw2').oninput=swVor;
+$('bkS').onclick=()=>{say('bkm','');swAuf(true)};
+$('swx').onclick=()=>{say('bkm','');swAuf(false)};
+$('swf').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();$('swx').click()}};
+$('swf').onsubmit=$('swo').onclick=einmal(async ev=>{
+  if(ev.type==='click')return sichern();
+  const kurz=[...swW('sw1')].length<10,k=swVor();
+  if(!k){say('bkm',kurz?'Das Passwort braucht mindestens 10 Zeichen.':'Die beiden Passwörter sind nicht gleich.',1);return $(kurz?'sw1':'sw2').focus()}
+  await sichern(k);
+});
+$('hinS').onclick=()=>{
+  addEventListener('hashchange',()=>$('swf').scrollIntoView({block:'center'}),{once:true});
+  location.hash='einstellungen';route();$('bkS').click();
+};
 $('hinL').onclick=()=>siSetz({nach:Date.now()});
 const nachZeit=(a,b)=>a.at-b.at;
 function pruefer(){
@@ -1783,7 +1871,7 @@ function pruefer(){
   const planHist=h=>vl(h,x=>{const v=typeof x.v==='number'?num(x.v,1440):x.v===null||x.v==='frei'?x.v:slot(x.v);return day(x.date)&&jahrOk(x.date)&&(v!==null||x.v===null)&&{date:x.date,v}});
   const vac=o=>vl(ob(o).hist,x=>Number.isInteger(x.year)&&x.year>1999&&x.year<2100&&{year:x.year,days:num(x.days,100),carry:num(x.carry,100)});
   const in_=(L,k)=>typeof k==='string'&&Object.hasOwn(L,k);
-  const hol=o=>vl(ob(o).hist,x=>({state:in_(LAND,x.state)?x.state:'',extra:ar(x.extra).filter(k=>in_(HX,k))}));
+  const hol=o=>vl(ob(o).hist,x=>({state:in_(LAND,x.state)?x.state:'',extra:Object.keys(HX).filter(k=>ar(x.extra).includes(k))}));
   const blatt=o=>vl(ob(o).hist,x=>({name:str(x.name).slice(0,100),firma:str(x.firma).slice(0,100)}));
   const imp=o=>vl(ob(o).hist,x=>({von:ms(x.von)?x.von:null,e:zahl(x.e),a:zahl(x.a),s:x.s?1:0,x:zahl(x.x),...(zahl(x.z)?{z:zahl(x.z)}:{})}));
   const konto=o=>vl(ob(o).hist,x=>(x.ab===null||day(x.ab)&&jahrOk(x.ab))&&Number.isInteger(x.min)&&Math.abs(x.min)<6e5&&{ab:x.ab,min:x.min});
@@ -1800,9 +1888,13 @@ async function restore(text){
   const d=daten,bk=pruefer(),E=bk.recs(d.entries,/^e\d{1,20}$/,bk.eV),A=bk.recs(d.abs,/^a\d{1,20}$/,bk.aV),Z=bk.recs(d.aus,/^z\d{1,20}$/,bk.zV),out={};let x=0;
   const wv=(a,b)=>new Set([...Object.keys(a),...Object.keys(b)]).size,za=wv(S.aus,Z.r);
   if(wv(S.abs,A.r)+za>2000)throw Error(`Mehr als 2.000 Abwesenheiten${za?' und Auszahlungen':''} kann die App nicht verwalten. Es wurde nichts übernommen.`);
-  const mix=(a,b)=>{const m=joinHist(a||[],b),z=m.h[m.h.length-1];x+=m.neu.length;return{...m,z,dort:m.neu.includes(z)}};
-  const satz=(R,da)=>{let n=0;for(const[id,v]of Object.entries(R)){const o=da[id],m=mix(o&&histOf(id,o),v.hist);if(!m.neu.length)continue;out[id]=bau(m.h,o?.src||v.src,Math.min(...[o?.created,v.created].filter(bk.ms)));if(m.dort)n++}return n};
-  const ne=satz(E.r,S.entries),na=satz(A.r,S.abs),nz=satz(Z.r,S.aus);
+  let ganz=true;
+  const mix=(a,b)=>{const m=joinHist(a||[],b),z=m.h[m.h.length-1];x+=m.neu.length;if(joinHist(b,(a||[]).filter(v=>v.at<=j.at)).neu.length)ganz=false;return{...m,z,dort:m.neu.includes(z)}};
+  const satz=(R,da)=>{let n=0;for(const id in da)if(!R[id])mix(histOf(id,da[id]),[]);for(const[id,v]of Object.entries(R)){const o=da[id],m=mix(o&&histOf(id,o),v.hist);if(!m.neu.length)continue;out[id]=bau(m.h,o?.src||v.src,Math.min(...[o?.created,v.created].filter(bk.ms)));if(m.dort)n++}return n};
+  const ne=satz(E.r,S.entries);
+  const jeTag={};for(const v of Object.values(out))jeTag[v.date]=0;
+  for(const v of Object.values({...S.entries,...out}))if(!v.deleted&&++jeTag[v.date]>100)throw Error('Mehr als 100 Zeiteinträge an einem Tag kann die App nicht verwalten. Es wurde nichts übernommen.');
+  const na=satz(A.r,S.abs),nz=satz(Z.r,S.aus);
   const st=mix(S.set.hist,bk.set(d.set)),hl=mix(S.hol.hist,bk.hol(d.hol)),pl=mix(S.planHist,bk.planHist(d.planHist)),vc=mix(S.vac.hist,bk.vac(d.vac)),ko=mix(S.konto.hist,bk.konto(d.konto)),bl=mix(S.blatt.hist,bk.blatt(d.blatt));let sets=st.dort||hl.dort||ko.dort||bl.dort;
   if(st.neu.length)out.settings=st.dort?normSet({...st.z,hist:st.h}):{...S.set,hist:st.h};
   if(hl.neu.length)out.hol={state:hl.dort?hl.z.state:S.hol.state,extra:hl.dort?hl.z.extra:S.hol.extra,hist:hl.h};
@@ -1824,19 +1916,36 @@ async function restore(text){
     }
   }catch(e){if(!S.col){merke.clear();Object.assign(S,old)}render();throw Error(S.col?'Nicht alles konnte gespeichert werden. Bitte noch einmal einlesen.':'Diese Sicherung passt nicht in den Speicher auf diesem Gerät. Es wurde nichts übernommen.')}
   lose();render();if(!$('f').dataset.dirty)fillFromPlan();
-  if(bk.ms(j.at))siSetz({at:Math.max(siLies().at,Math.min(j.at,Date.now()))});
+  if(ganz&&bk.ms(j.at))siSetz({at:Math.max(siLies().at,Math.min(j.at,Date.now()))});
   let live='';if(!window.claude&&!lkLies()&&lkId(d.live?.id))try{lkSetz({id:d.live.id});live=' Für den Live-Kalender fehlt noch der Schlüssel, siehe „Apple Kalender“.'}catch(e){}
   const bad=E.bad+A.bad+Z.bad,spaeter=bk.zukunft();
   return(ne||na||nz||sets?`Übernommen: ${mz(ne,'Zeiteintrag','Zeiteinträge')}, ${mz(na,'Abwesenheit','Abwesenheiten')}${mzA(nz)}${sets?' und Einstellungen':''}.`:x?'Deine Daten sind schon auf dem neuesten Stand. Ältere Änderungen aus der Sicherung stehen jetzt im Protokoll.':bad||spaeter?'Aus dieser Sicherung wurde nichts übernommen.':'Alles aus dieser Sicherung ist schon vorhanden.')+(bad?` ${mz(bad,'fehlerhafter Datensatz','fehlerhafte Datensätze')} übersprungen.`:'')+(spaeter?` ${mz(spaeter,'Vorgang','Vorgänge')} aus der Zukunft übersprungen.`:'')+live;
 }
 $('bkL').onclick=()=>$('bkF').click();
+async function einlesen(text){
+  await bereit;haupt.inert=!!window.claude;
+  try{say('bkm',await restore(text));return true}catch(e){say('bkm',e.message,1)}finally{haupt.inert=!S.ready}
+}
 $('bkF').onchange=async()=>{
   const f=$('bkF').files[0];if(!f)return;
-  say('bkm','Wird eingelesen …');
-  await bereit;haupt.inert=!!window.claude;
-  try{if(f.size>2e7)throw Error('Die Datei ist zu groß.');$('bkm').textContent=await restore(await f.text())}catch(e){say('bkm',e.message,1)}
-  haupt.inert=!S.ready;$('bkF').value='';
+  if(soV)soAuf(null);say('bkm','Wird eingelesen …');
+  try{
+    if(f.size>2.7e7)throw Error('Die Datei ist zu groß.');
+    const text=await f.text(),v=soTeile(text);$('bkF').value='';
+    if(v){say('bkm','Diese Sicherung ist mit einem Passwort geschützt.');soAuf(v)}else await einlesen(text);
+  }catch(e){say('bkm',e.message,1)}
+  $('bkF').value='';
 };
+$('sox').onclick=()=>{say('bkm','');soAuf(null)};
+$('sof').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();$('sox').click()}};
+$('sof').onsubmit=einmal(async()=>{
+  const v=soV,p=swW('sop');if(!p)return say('bkm','Gib das Passwort dieser Sicherung ein.',1);
+  say('bkm','Wird geöffnet …');let text;
+  try{text=await soLies(v,await swKey(p,v.salz,v.runden))}catch(e){}
+  if(soV!==v)return;
+  if(text===undefined){say('bkm','Das Passwort passt nicht, oder die Datei ist beschädigt.',1);$('sop').focus();return $('sop').select()}
+  if(await einlesen(text)&&soV===v)soAuf(null);
+});
 
 const icx=t=>String(t??'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n').replace(STZ,' ');
 const enc=new TextEncoder();
@@ -1859,9 +1968,10 @@ function icsBuild(live){
   if(o.h!==false&&S.hol.state)for(let y=y1;y<=y2;y++)for(const[k,n]of Object.entries(holidays(y)).sort())
     V('fei-'+icd(k)+'-'+S.hol.state,['SUMMARY:'+icx('Feiertag: '+n),'DTSTART;VALUE=DATE:'+icd(k),'DTEND;VALUE=DATE:'+icd(addDay(k,1)),'CATEGORIES:Feiertag','TRANSP:TRANSPARENT']);
   const belegt=new Set(list().filter(e=>dur(e)).map(e=>e.date));
+  const ohnePlan=k=>{const r=absOn(k);return!!r&&!(live&&r.type==='K')};
   for(let k=tk>from?tk:from;k<=to;k=addDay(k,1)){
     if(!o.p&&!(k in S.plans))continue;
-    const d=pd(k),sl=slotFor(d);if(!sl||!slotMin(sl)||belegt.has(k)||absOn(k))continue;
+    const d=pd(k),sl=slotFor(d);if(!sl||!slotMin(sl)||belegt.has(k)||ohnePlan(k))continue;
     V('plan-'+icd(k),['SUMMARY:'+icx('Geplant: Arbeit '+fm(slotMin(sl))),'DTSTART:'+icdt(k,sl.start),'DTEND:'+icdt(tm(sl.end)<tm(sl.start)?addDay(k,1):k,sl.end),'DESCRIPTION:'+icx(`Geplant ${sl.start}–${sl.end}, Pause ${+sl.pause||0} Min.`),'CATEGORIES:Arbeitszeit geplant','TRANSP:OPAQUE']);
   }
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Arbeitszeit//Arbeitszeiterfassung//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Arbeitszeit','X-APPLE-CALENDAR-COLOR:#00463C',...(live?['REFRESH-INTERVAL;VALUE=DURATION:PT1H','X-PUBLISHED-TTL:PT1H']:[]),...ev.flat(),'END:VCALENDAR'];
@@ -1876,6 +1986,9 @@ $('icp').onchange=async e=>{
 const LKD='arbeitszeit.ics',lkId=i=>typeof i==='string'&&/^[0-9a-f]{20,40}$/.test(i);
 const lkLies=()=>{try{const o=JSON.parse(localStorage.getItem(LK));return o&&lkId(o.id)?o:null}catch(e){return null}};
 const lkSetz=o=>{o?localStorage.setItem(LK,JSON.stringify(o)):localStorage.removeItem(LK);lkUi()};
+const LKV='•'.repeat(16);let lkOffen=false;
+const lkZeig=o=>{if(o!==lkOffen){lkOffen=o;lkUi()}};
+const lkSag=(t,rot,link)=>{say('lkm',t,rot);$('lkl').parentNode.hidden=!link};
 let lkQ=Promise.resolve();const lkNach=f=>lkQ=lkQ.then(f,f);
 async function lkRuf(method,pfad,key,daten){
   const body=daten&&JSON.stringify(daten),ruf=keepalive=>fetch('https://api.github.com/gists'+pfad,{method,headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body,keepalive,credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
@@ -1884,7 +1997,7 @@ async function lkRuf(method,pfad,key,daten){
 }
 let lkZ='',lkH='',lkWartet=null,lkGesagt=false;
 function lkSende(nochmal){
-  if(window.claude||!lkLies())return;
+  if(window.claude||!S.ready||!lkLies())return;
   if(nochmal)lkH='';
   lkWartet??=lkNach(()=>{lkWartet=null;return lkTu()});
 }
@@ -1898,7 +2011,7 @@ async function lkTu(){
     const n=lkLies();if(n?.id!==l.id||n.key!==l.key)return;
     try{if(z==='ok')lkSetz({...n,stand:h,um:Date.now()});else if(z===401)lkSetz({id:l.id,ab:1})}catch(e){}
   }
-  lkZ=z==='ok'||z===401?'':z;lkH=typeof lkZ==='number'?h:'';if(z)say('lkm','');lkUi();
+  lkZ=z==='ok'||z===401?'':z;lkH=typeof lkZ==='number'?h:'';if(z)lkSag('');lkUi();
   if(typeof z==='number')lkHinweis();
 }
 function lkHinweis(){
@@ -1909,70 +2022,116 @@ function lkHinweis(){
     flash('Live-Kalender nicht übertragen. Mehr in den Einstellungen.');
   };f();
 }
-const lkAn=key=>lkNach(async()=>{
+const lkMerk=async(g,key,text)=>{
+  const stand=await sha(text),v=lkLies();lkZ=lkH='';
+  try{lkSetz({key,id:g.id,url:g.files[LKD].raw_url.replace(/\/raw\/[0-9a-f]{40}\//,'/raw/'),stand,um:Date.now(),seit:v?.key===key?v.seit:Date.now()});return true}catch(e){return false}
+};
+const lkLeg=async(key,text)=>{
+  const r=await lkRuf('POST','',key,{description:'Arbeitszeit (Live-Kalender der App)',public:false,files:{[LKD]:{content:text}}});if(!r.ok)return r.status;
+  const g=await r.json();if(await lkMerk(g,key,text))return'ok';
+  await lkRuf('DELETE','/'+g.id,key);return'voll';
+};
+const lkAn=(key,nur)=>lkNach(async()=>{
   frisch();
-  const p=icsBuild(true),files={[LKD]:{content:p.text}},alt=lkLies()?.id;if(!p.count)return'leer';
+  const p=icsBuild(true),files={[LKD]:{content:p.text}},alt=lkLies()?.id;let da=false;if(!p.count&&!nur)return'leer';
   try{
     let r=null;
     if(alt){
       r=await lkRuf('GET','/'+alt,key);
-      if(r.ok){const g=await r.json();r=g.public===false&&g.files?.[LKD]?await lkRuf('PATCH','/'+alt,key,{files}):null}
+      if(nur&&r.status===404)return'weg';
+      if(r.ok){const g=await r.json();da=!!g.files?.[LKD];r=da&&g.public===false?await lkRuf('PATCH','/'+alt,key,{files}):null}
       if(r&&!r.ok&&r.status!==403&&r.status!==404)return r.status;
     }
-    const weiter=!!r?.ok;
-    if(!weiter)r=await lkRuf('POST','',key,{description:'Arbeitszeit (Live-Kalender der App)',public:false,files});
-    if(!r.ok)return r.status;
-    const g=await r.json(),stand=await sha(p.text);lkZ=lkH='';
-    try{lkSetz({key,id:g.id,url:g.files[LKD].raw_url.replace(/\/raw\/[0-9a-f]{40}\//,'/raw/'),stand,um:Date.now()})}
-    catch(e){if(!weiter)await lkRuf('DELETE','/'+g.id,key);return'voll'}
-    return weiter?'weiter':alt?'anders':'neu';
+    if(r?.ok)return await lkMerk(await r.json(),key,p.text)?'weiter':'voll';
+    if(nur)return'fremd';
+    const z=await lkLeg(key,p.text);return z!=='ok'?z:da?'bleibt':alt?'anders':'neu';
   }catch(e){return'netz'}
+});
+const lkWeg=async l=>{
+  const r=await lkRuf('DELETE','/'+l.id,l.key);if(r.ok)return'ok';if(r.status!==404)return r.status;
+  const g=await lkRuf('GET','/'+l.id,l.key);return g.status===404?'ok':g.ok?403:g.status;
+};
+const lkNeu=()=>lkNach(async()=>{
+  const l=lkLies();if(!l?.key)return null;
+  let weg=false,r;frisch();
+  try{
+    r=await lkWeg(l);weg=r==='ok';
+    if(weg){try{lkSetz({...l,stand:''})}catch(e){}r=await lkLeg(l.key,icsBuild(true).text)}
+  }catch(e){r='netz'}
+  if(r===401)lkSetz({id:l.id,ab:1});else if(weg&&r!=='ok'){lkZ=404;lkUi()}
+  return{weg,r};
 });
 const lkAus=()=>lkNach(async()=>{
   const l=lkLies();if(!l)return'ok';
   let z=401;
-  if(l.key)try{const r=await lkRuf('DELETE','/'+l.id,l.key);z=r.ok||r.status===404?'ok':r.status}catch(e){return'netz'}
+  if(l.key)try{z=await lkWeg(l)}catch(e){return'netz'}
   if(z==='ok'||z===401||z===403){lkZ=lkH='';lkSetz(null)}
   return z;
 });
-let lkArt;
+let lkArt,lkErn=false;
+const lkErneuern=o=>{
+  lkErn=o;$('lkp').value='';lkSag('');say('lkb',o?'Leg bei GitHub einen neuen Schlüssel an und füge ihn hier ein. Adresse und Abo bleiben.':'');
+  lkUi();$(o?'lkn':'lke').focus();
+};
 function lkUi(){
   const c=!!window.claude,l=c?null:lkLies(),art=c?'claude':l?.key?'an':l?.ab?'ab':l?'id':'aus';
   if(art!==lkArt){
-    lkArt=art;say('lkm','');
+    lkArt=art;lkOffen=lkErn=false;lkSag('');
     say('lkb',art==='ab'?'GitHub nimmt den Schlüssel nicht mehr an. Leg einen neuen an und füge ihn hier ein, das Abo auf dem iPhone bleibt.':art==='id'?'Deine Sicherung kennt den bisherigen Live-Kalender. Mit dem Schlüssel läuft er hier weiter, das Abo auf dem iPhone bleibt.':'',art==='ab');
   }
-  $('lkh').hidden=!c;$('icAm').hidden=c;$('lkf').hidden=c||art==='an';$('lky').hidden=art!=='ab';$('lka').hidden=$('lkz').hidden=art!=='an';
+  $('lkh').hidden=!c;$('icAm').hidden=c;$('lkf').hidden=c||art==='an'&&!lkErn;$('lky').hidden=art!=='ab'&&!lkErn;$('lka').hidden=$('lkz').hidden=art!=='an'||lkErn;
+  $('lkfp').hidden=lkErn;$('lkgo').textContent=lkErn?'Schlüssel speichern':'Live-Kalender einschalten';$('lky').textContent=lkErn?'Abbrechen':'Ausschalten';
   if(c)return;
   $('where').textContent=`Deine Einträge liegen ${art==='aus'?'nur auf diesem Gerät':art==='id'?'auf diesem Gerät':'auf diesem Gerät, eine Kopie der Termine in deinem GitHub-Konto'}. Sichere sie ab und zu in den Einstellungen unter „Datensicherung“.`;
   if(art!=='an')return;
-  const s=lkZ==='netz'?'Noch nicht übertragen, GitHub ist nicht erreichbar. Die App holt es beim nächsten Öffnen nach.':lkZ===404?'Den Gist gibt es bei GitHub nicht mehr. Schalte den Live-Kalender aus und neu ein, dann abonniere ihn neu.':lkZ?`GitHub hat die Übertragung abgelehnt (Fehler ${lkZ}). Die App versucht es beim nächsten Öffnen wieder.`:`Übertragen am ${dt(l.um)}.`;
+  const s=lkZ==='netz'?'Noch nicht übertragen, GitHub ist nicht erreichbar. Die App holt es beim nächsten Öffnen nach.':lkZ===404?'Den Gist gibt es bei GitHub nicht mehr. Tippe auf „Neue Adresse“ und abonniere den Kalender neu.':lkZ?`GitHub hat die Übertragung abgelehnt (Fehler ${lkZ}). Die App versucht es beim nächsten Öffnen wieder.`:`Übertragen am ${dt(l.um)}.`;
   if($('lks').textContent!==s)say('lks',s,typeof lkZ==='number');
-  $('lku').value=l.url;
+  if(lkZ===404)$('lkw').open=true;
+  $('lku').value=lkOffen?l.url:LKV;$('lkv').textContent=lkOffen?'Verdecken':'Anzeigen';
+  $('lkse').textContent=l.seit?`Schlüssel eingetragen am ${new Date(l.seit).toLocaleDateString('de-DE')}. Über den Link in der App angelegt, gilt er ein Jahr. Danach meldet sie sich.`:'Dein Schlüssel stammt aus einer älteren Fassung der App und läuft vermutlich nie ab. Erneuere ihn einmal, dann gilt er nur noch ein Jahr.';
 }
 const LKN='Der Schlüssel darf keine Gists ändern. Leg ihn über „Schlüssel bei GitHub anlegen“ neu an.';
-const lkText=r=>({401:'GitHub nimmt den Schlüssel nicht an. Er ist falsch, abgelaufen oder gelöscht.',403:LKN,404:LKN,leer:'Es gibt noch keine Termine. Trage erst etwas ein oder wähle dein Bundesland.',voll:'Der Speicher auf diesem Gerät ist voll. Der Live-Kalender bleibt aus.',netz:'Keine Verbindung zu GitHub. Prüfe dein Internet und versuche es noch einmal.'}[r]||`GitHub hat das abgelehnt (Fehler ${r}). Versuche es später noch einmal.`);
+const lkText=r=>({401:'GitHub nimmt den Schlüssel nicht an. Er ist falsch, abgelaufen oder gelöscht.',403:LKN,404:LKN,leer:'Es gibt noch keine Termine. Trage erst etwas ein oder wähle dein Bundesland.',voll:'Der Speicher auf diesem Gerät ist voll.',netz:'Keine Verbindung zu GitHub. Prüfe dein Internet und versuche es noch einmal.'}[r]||`GitHub hat das abgelehnt (Fehler ${r}). Versuche es später noch einmal.`);
 $('lkf').onsubmit=async e=>{
   e.preventDefault();
-  const key=$('lkp').value.trim();
-  if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(key)){$('lkp').value='';return say('lkm','Das ist kein GitHub-Schlüssel. Er beginnt mit „github_pat_“.',1)}
-  $('lkgo').disabled=true;say('lkm','Wird eingeschaltet …');
-  const r=await lkAn(key),gut={neu:'Eingeschaltet. Kopiere jetzt die Adresse und abonniere sie in der Kalender-App.',weiter:'Eingeschaltet. Der bisherige Live-Kalender läuft weiter, das Abo auf dem iPhone bleibt.',anders:'Eingeschaltet, aber mit neuer Adresse. Abonniere sie in der Kalender-App und entferne dort das alte Abo.'}[r];
-  $('lkgo').disabled=false;
-  if(gut||r<405)$('lkp').value='';
-  say('lkm',gut||lkText(r),!gut);if(gut){$('lkd').open=r!=='weiter';$('lkc').focus()}
+  const key=$('lkp').value.trim(),ern=lkErn;
+  if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(key)){$('lkp').value='';return lkSag('Das ist kein GitHub-Schlüssel. Er beginnt mit „github_pat_“.',1)}
+  if(ern&&key===lkLies()?.key){$('lkp').value='';return lkSag('Das ist der bisherige Schlüssel. Leg über „Schlüssel bei GitHub anlegen“ einen neuen an.',1)}
+  $('lkgo').disabled=$('lky').disabled=true;lkSag(ern?'Schlüssel wird geprüft …':'Wird eingeschaltet …');
+  const anders='Eingeschaltet, aber mit neuer Adresse. Abonniere sie in der Kalender-App und entferne dort das alte Abo.';
+  const r=await lkAn(key,ern),gut={neu:'Eingeschaltet. Kopiere jetzt die Adresse und abonniere sie in der Kalender-App.',weiter:'Eingeschaltet. Der bisherige Live-Kalender läuft weiter, das Abo auf dem iPhone bleibt.',anders,bleibt:anders+' Der alte Kalender ist unter seiner Adresse weiter lesbar. Lösche den Gist „Arbeitszeit“ bitte selbst auf gist.github.com, im bisherigen GitHub-Konto.'}[r];
+  $('lkgo').disabled=$('lky').disabled=false;
+  if(gut||r<405||r==='fremd')$('lkp').value='';
+  if(ern){
+    if(!gut)return lkSag(({fremd:'Mit diesem Schlüssel lässt sich dein Kalender nicht ändern. Leg ihn über „Schlüssel bei GitHub anlegen“ im selben GitHub-Konto an.',weg:'Den bisherigen Kalender gibt es bei GitHub nicht mehr. Tippe auf „Abbrechen“ und dann auf „Neue Adresse“.'}[r]||lkText(r))+(r==='weg'?'':' Der bisherige gilt weiter.'),1);
+    lkErn=false;say('lkb','');lkUi();lkSag('Neuer Schlüssel gespeichert, Adresse und Abo bleiben. Lösche jetzt den alten bei GitHub, sonst gilt er weiter.',0,1);return $('lkl').focus();
+  }
+  lkSag(gut||lkText(r)+(r==='voll'?' Der Live-Kalender bleibt aus.':''),!gut);if(gut){$('lkd').open=r!=='weiter';$('lkc').focus()}
 };
+$('lke').onclick=()=>lkErneuern(true);
+$('lkn').onclick=e=>{const u=new URL(e.currentTarget.href);u.searchParams.set('name','Arbeitszeit-Kalender '+new Date().toLocaleDateString('de-DE'));e.currentTarget.href=u};
 $('lkx').onclick=$('lky').onclick=async e=>{
+  if(lkErn)return lkErneuern(false);
   const b=e.currentTarget;
   if(!confirm('Live-Kalender ausschalten? Die Kopie bei GitHub wird gelöscht, das Abo auf dem iPhone bekommt keine Termine mehr.'))return;
-  b.disabled=true;say('lkm','Wird ausgeschaltet …');
+  b.disabled=true;lkSag('Wird ausgeschaltet …');
   const r=await lkAus(),selbst=r===401||r===403;b.disabled=false;
   if(r==='ok'||selbst)$('lkt').focus();
-  say('lkm',r==='ok'?'Ausgeschaltet, der Gist ist gelöscht. Entferne auf dem iPhone noch das Abo.':selbst?'Auf diesem Gerät ausgeschaltet. Lösche den Gist „Arbeitszeit“ bitte selbst auf gist.github.com.':lkText(r),r!=='ok');
+  lkSag(r==='ok'?'Ausgeschaltet, der Gist ist gelöscht. Entferne auf dem iPhone noch das Abo.':selbst?'Auf diesem Gerät ausgeschaltet. Lösche den Gist „Arbeitszeit“ bitte selbst auf gist.github.com.':lkText(r),r!=='ok');
+};
+$('lkv').onclick=()=>lkZeig(!lkOffen);
+$('lkr').onclick=async e=>{
+  const b=e.currentTarget;
+  if(!confirm('Neue Adresse anlegen? Das bisherige Abo auf dem iPhone bekommt dann keine Termine mehr, du abonnierst den Kalender einmal neu.'))return;
+  b.disabled=true;lkSag('Neue Adresse wird angelegt …');
+  const z=await lkNeu(),gut=z?.r==='ok';b.disabled=false;
+  if(!z||z.r===401)return lkSag('');
+  lkSag(gut?'Neue Adresse angelegt, die alte ist gelöscht. Entferne in der Kalender-App das alte Abo. Kopiere dann die neue Adresse und abonniere sie.':(z.weg?'Die alte Adresse ist gelöscht, die neue fehlt noch. ':'')+lkText(z.r),!gut);
+  if(gut){$('lkd').open=true;$('lkw').open=false;$('lkc').focus()}
 };
 $('lkc').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('lku').value);say('lkm','Adresse kopiert. Füge sie jetzt in der Kalender-App ein.')}
-  catch(e){$('lku').select();say('lkm','Kopieren nicht erlaubt. Halte die Adresse gedrückt und wähle „Kopieren“.')}
+  try{await navigator.clipboard.writeText(lkLies().url);lkSag('Adresse kopiert. Füge sie jetzt in der Kalender-App ein.')}
+  catch(e){lkZeig(true);$('lku').select();lkSag('Kopieren nicht erlaubt. Halte die Adresse gedrückt und wähle „Kopieren“.')}
 };
 if(window.claude)$('icz').open=true;
 async function icsOut(share){
@@ -2004,7 +2163,7 @@ $('dl').onclick=async ev=>{
   if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:name})}catch(e){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
-addEventListener('claude:export',e=>{const[y,mo]=S.month,pre=`${y}-${p2(mo+1)}`;e.detail.setRows('#list',all().filter(x=>x.date.startsWith(pre)).map(x=>({'Eintrags-ID':x.id,Datum:x.date,Beginn:x.start,Ende:x.end,'Pause (Min.)':String(x.pause||0),Dauer:fm(dur(x)),Status:x.deleted?'gelöscht':'gültig',Version:String(x.rev||1),Notiz:x.note||''})))});
+addEventListener('claude:export',e=>{const[y,mo]=S.month,pre=`${y}-${p2(mo+1)}`;e.detail.setRows('#list',all().filter(x=>x.date.startsWith(pre)).map(x=>({'Eintrags-ID':x.id,Datum:x.date,Beginn:x.start,Ende:x.end,'Pause (Min.)':String(x.pause||0),Dauer:fm(dur(x)),Status:x.deleted?'gelöscht':'gültig',Version:String(x.rev||1),Notiz:neutral(x.note)})))});
 
 const mq=matchMedia('(prefers-color-scheme: dark)');
 S.theme=document.documentElement.dataset.az||'auto';
